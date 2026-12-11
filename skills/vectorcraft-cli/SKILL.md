@@ -1,6 +1,6 @@
 ---
 name: vectorcraft-cli
-description: Use when creating, editing, converting, or exporting VectorCraft vector art (`.vectorcraft` files, sprites, icons, illustrations): headless batch work through the vectorcraft-cli command catalog.
+description: "Use when creating, editing, converting, or exporting VectorCraft vector art (`.vectorcraft` files, sprites, icons, illustrations): headless batch work through the vectorcraft-cli command catalog."
 ---
 
 # VectorCraft CLI
