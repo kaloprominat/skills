@@ -1,6 +1,6 @@
 ---
 name: vectorcraft-cli
-description: Use when creating, editing, converting, or exporting VectorCraft vector art (sprites, icons, illustrations): headless batch work through the vectorcraft-cli command catalog.
+description: Use when creating, editing, converting, or exporting VectorCraft vector art (`.vectorcraft` files, sprites, icons, illustrations): headless batch work through the vectorcraft-cli command catalog.
 ---
 
 # VectorCraft CLI
@@ -20,7 +20,7 @@ vectorcraft-cli commands | jq -r '.[] | select(.id | test("rect|shape"; "i")) | 
 vectorcraft-cli commands | jq '.[] | select(.id == "shape.rectangle")'
 ```
 
-Without jq: `vectorcraft-cli commands | grep '"id"' | grep -i rect`.
+Without jq: `vectorcraft-cli commands | grep -oi '"id": *"[^"]*rect[^"]*"'`.
 
 An entry looks like this (abridged):
 
@@ -32,6 +32,7 @@ An entry looks like this (abridged):
 ```
 
 `params` lists required params first, optional ones after `?`, and the return shape after `→`.
+Coordinates and sizes in params are in pt; raster `--width`/`--height` are in px.
 
 ## Run a batch
 
@@ -48,14 +49,21 @@ success exits 0 — check the exit code.
 More steps, in order:
 
 - Repeat `--cmd`/`--export` as many times as needed.
-- Or pass `--commands steps.json`: a JSON array of `{"command": ID, "params": {...}}`.
-  `--commands -` reads the same array from stdin, interleaved with the other flags.
+- Or pass `--commands steps.json`: a JSON array of `{"command": ID, "params": {...}}`;
+  `--commands -` reads the same array from stdin. The steps from `--commands` run at the
+  position of that flag, among the other `--cmd`/`--export` steps.
 
 ```json
 [
   {"command": "file.new", "params": {"width": 400, "height": 400}},
   {"command": "shape.rectangle", "params": {"x": 10, "y": 10, "width": 50, "height": 30}}
 ]
+```
+
+Run the file as a batch:
+
+```sh
+vectorcraft-cli run --commands steps.json --export out.png
 ```
 
 To create a document from scratch, omit `--in` and start with `file.new` (as above).
@@ -65,10 +73,10 @@ else the document's own resolution.
 
 ## Saving
 
-- `run` never modifies the input file; results reach disk only through `--export`.
+- `run` leaves the input file untouched unless a `file.save` step is included; a
+  `file.save` step overwrites the opened file in place. Otherwise results reach disk
+  only through `--export`.
 - Native format: `--export out.vectorcraft` writes a new `.vectorcraft` file.
-- A `file.save` step overwrites the opened input file in place — use it only when that
-  is what you want.
 
 ## One-shot operations
 

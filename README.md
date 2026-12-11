@@ -42,5 +42,5 @@ or install from this GitHub repository with your agent's skill installer.
 
 Smoke-tested on 2026-12-11: SVG open, `shape.rectangle` command, PNG export
 (`run --in art.svg --cmd … --export art.png`), `convert`, create-from-scratch via
-`file.new`, and native `.vectorcraft` export — all headless. Input files are never
-modified by `run`.
+`file.new`, and native `.vectorcraft` export — all headless. `run` leaves input files
+untouched unless a `file.save` step is included.
