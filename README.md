@@ -5,10 +5,11 @@ headless, from the shell, with one JSON result per step.
 
 ## Why a skill instead of the MCP server
 
-VectorCraft ships an MCP server (`vectorcraft-cli mcp`). Connecting it through DSH's
-`@deepseek-ai/dsh-mcp-client` registers all 34 tools on every request: ~46 KB of schemas,
-roughly 10–14k tokens, paid in every session and after every compaction — even when no
-graphics work happens. The client has no tool filtering.
+VectorCraft ships an MCP server (`vectorcraft-cli mcp`). Connecting through an MCP client
+that registers every advertised tool — DeepSeek Harness's `@deepseek-ai/dsh-mcp-client`
+does, with no tool filtering — puts all 34 schemas in every request: ~46 KB, roughly
+10–14k tokens, paid in every session and after every compaction — even when no graphics
+work happens.
 
 This skill routes the same capability through the CLI instead:
 
