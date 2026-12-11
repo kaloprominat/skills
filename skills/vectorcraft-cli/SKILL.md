@@ -5,18 +5,33 @@ description: Use when creating, editing, converting, or exporting VectorCraft ve
 
 # VectorCraft CLI
 
-`vectorcraft-cli` drives VectorCraft headlessly: open a file, run catalog commands, export. Every step prints one JSON result. Locate the binary first with `command -v vectorcraft-cli`; it ships with the VectorCraft app.
+`vectorcraft-cli` drives VectorCraft headlessly. Locate the binary with
+`command -v vectorcraft-cli` (Homebrew installs it at `/opt/homebrew/bin/vectorcraft-cli`);
+if it is not found, tell the user — do not try to install it. Verified against
+vectorcraft-cli 0.25.3; if behavior differs, check `vectorcraft-cli --version`.
 
 ## Find the command
 
-The catalog holds ~1700 commands; never print it whole. Search ids by keyword, then read the one entry you need:
+The catalog is large; never print it whole. Search ids by keyword, then read the one
+entry you need:
 
 ```sh
 vectorcraft-cli commands | jq -r '.[] | select(.id | test("rect|shape"; "i")) | .id'
 vectorcraft-cli commands | jq '.[] | select(.id == "shape.rectangle")'
 ```
 
-`params` is the signature: required params first, optional after `?`, return shape after `→`.
+Without jq: `vectorcraft-cli commands | grep '"id"' | grep -i rect`.
+
+An entry looks like this (abridged):
+
+```json
+{
+  "id": "shape.rectangle",
+  "params": "{x, y, width, height, onLayer?: layer id|null, radius?: pt, rotation?: deg clockwise about the centre} → {id}"
+}
+```
+
+`params` lists required params first, optional ones after `?`, and the return shape after `→`.
 
 ## Run a batch
 
@@ -26,7 +41,34 @@ vectorcraft-cli run --in art.svg \
   --export art.png
 ```
 
-Steps run in order. Repeat `--cmd`/`--export`, or feed many steps with `--commands steps.json` — a JSON array of `{"command": ID, "params": {...}}` (or `-` for stdin, interleaved with the other flags). Errors name the failing step. Raster export size: `--width`/`--height` in pixels, else `--ppi`, else `--scale`, else the document's own resolution.
+Each step prints one JSON result, e.g. `{"command":"shape.rectangle","result":{"id":4},"step":"cmd"}`.
+A failed step prints `vectorcraft-cli: step N (<id>): <reason>` on stderr and exits 1;
+success exits 0 — check the exit code.
+
+More steps, in order:
+
+- Repeat `--cmd`/`--export` as many times as needed.
+- Or pass `--commands steps.json`: a JSON array of `{"command": ID, "params": {...}}`.
+  `--commands -` reads the same array from stdin, interleaved with the other flags.
+
+```json
+[
+  {"command": "file.new", "params": {"width": 400, "height": 400}},
+  {"command": "shape.rectangle", "params": {"x": 10, "y": 10, "width": 50, "height": 30}}
+]
+```
+
+To create a document from scratch, omit `--in` and start with `file.new` (as above).
+
+Raster export size: `--width`/`--height` in pixels, else `--ppi`, else `--scale`,
+else the document's own resolution.
+
+## Saving
+
+- `run` never modifies the input file; results reach disk only through `--export`.
+- Native format: `--export out.vectorcraft` writes a new `.vectorcraft` file.
+- A `file.save` step overwrites the opened input file in place — use it only when that
+  is what you want.
 
 ## One-shot operations
 
@@ -34,7 +76,4 @@ Steps run in order. Repeat `--cmd`/`--export`, or feed many steps with `--comman
 - `info FILE` — JSON summary: artboards, object counts by kind, fonts, import warnings
 - `thumbnail --size N IN OUT` — PNG preview of the first artboard
 
-## Notes
-
-- Runs headless: no window opens; commands execute in a session without UI.
-- Readable and writable formats, and every flag of `run`/`convert`: `vectorcraft-cli --help` — the authoritative list, kept out of this file so it cannot go stale.
+Supported formats and all `run`/`convert` flags: `vectorcraft-cli --help`.

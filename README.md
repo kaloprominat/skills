@@ -1,7 +1,7 @@
 # vectorcraft-skill
 
-An agent skill for driving VectorCraft vector graphics through
-`vectorcraft-cli` — headless, from the shell, with one JSON result per step.
+An agent skill for driving VectorCraft vector graphics through `vectorcraft-cli` —
+headless, from the shell, with one JSON result per step.
 
 ## Why a skill instead of the MCP server
 
@@ -18,28 +18,28 @@ This skill routes the same capability through the CLI instead:
 - Work happens through `bash`, which small local models handle more reliably than large
   specialized tool sets.
 
-The CLI covers the same command catalogue as the MCP server: `commands` (search the
-catalogue), `run` (open → commands → export, batch), `convert`, `info`, `thumbnail`.
+The CLI covers the same command catalog as the MCP server: `commands` (search the catalog),
+`run` (open → commands → export, batch), `convert`, `info`, `thumbnail`.
 
 ## Requirements
 
-- macOS with VectorCraft installed (`vectorcraft-cli` lands in `/opt/homebrew/bin` via the
-  app; verified against vectorcraft-cli 0.25.3).
-- `jq` for catalogue filtering.
+- macOS with VectorCraft installed. `vectorcraft-cli` ships with the app and lands at
+  `/opt/homebrew/bin/vectorcraft-cli` under Homebrew; verified against vectorcraft-cli
+  0.25.3.
+- `jq` for catalog filtering (the skill also documents a `grep` fallback).
 
 ## Install
 
-Copy `skills/vectorcraft-cli/` into the skill directory of your project (`.agents/skills/`)
-or your user scope (`~/.agents/skills/`), or install from this GitHub repository with your
-agent's skill installer.
+Copy `skills/vectorcraft-cli/` into the skill directory of your agent:
 
-## Layout
+- DeepSeek Harness: `.agents/skills/` (project) or `~/.agents/skills/` (user scope)
+- Claude Code: `.claude/skills/`
 
-```
-skills/vectorcraft-cli/SKILL.md   the skill itself
-```
+or install from this GitHub repository with your agent's skill installer.
 
 ## Verified
 
 Smoke-tested on 2026-12-11: SVG open, `shape.rectangle` command, PNG export
-(`run --in art.svg --cmd … --export art.png`) and `convert`, both headless.
+(`run --in art.svg --cmd … --export art.png`), `convert`, create-from-scratch via
+`file.new`, and native `.vectorcraft` export — all headless. Input files are never
+modified by `run`.
